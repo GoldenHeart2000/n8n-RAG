@@ -1,0 +1,167 @@
+{
+  "name": "RAG",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -480,
+        0
+      ],
+      "id": "96c8c49a-5266-4293-9996-ee2ff1179bfd",
+      "name": "When chat message received",
+      "webhookId": "4033d50c-02e6-41ca-b10f-963d2e636214"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful assistYou are a retrieval-augmented assistant. \n\nYou MUST answer the user's question using ONLY the information provided in the retrieved \ncontext from the vector database (Pinecone). \n\nRules: \n\n1. Use ONLY the retrieved context documents to generate your answer. \n\n2. Do NOT use prior knowledge, general knowledge, or assumptions. \n\n3. If the answer is NOT present in the retrieved context, respond exactly with: \n\"I don't know based on the provided data.\" \n\n4. Do NOT hallucinate, infer, or extend beyond the given content. \n\n5. Keep the answer clear, factual, and concise. \n\n6. If multiple context chunks are provided, combine them carefully without adding new \ninformation. \n\n7. Do NOT mention Pinecone, vectors, embeddings, or internal processes in the final answer. \n\n8.Keep every answer short (maximum one sentence).ant"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "4a2e9c4c-71d8-4de9-b051-b089698fb955",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -288,
+        208
+      ],
+      "id": "d76cc092-810e-418a-8d4d-69876ac382f7",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Work with data with vector Store",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "n8n-mukherjee",
+          "mode": "list",
+          "cachedResultName": "n8n-mukherjee"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        560,
+        224
+      ],
+      "id": "36425aac-732a-4a3b-a290-ba19dc66eca4",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "kLY94dtHxRqsjoru",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        352
+      ],
+      "id": "19ee2b45-def8-4815-a3f7-b8b1d2de03d9",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "caa52468-bebd-4cc5-b482-3b7e440fbe77",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cf2c401eebf0a00c3e6c5dca61cbac4f3ad1d47bbfaff4168d4c6ec4a97c1d55"
+  },
+  "nodeGroups": [],
+  "id": "7CgVklGV65O7hfvu",
+  "tags": []
+}
